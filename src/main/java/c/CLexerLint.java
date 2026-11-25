@@ -4,15 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 
-import static c.CTokenKind.EOF;
-import static c.CTokenKind.INT;
-import static c.CTokenKind.LPAREN;
-import static c.CTokenKind.MINUS;
-import static c.CTokenKind.PLUS;
-import static c.CTokenKind.RPAREN;
-import static c.CTokenKind.SEMI;
+import static c.CTokenKind.*;
 
-public class CLexer {
+public class CLexerLint {
   protected String source;
   protected int current;
 
@@ -45,6 +39,8 @@ public class CLexer {
       case '+' -> CToken.from(PLUS);
       case '-' -> CToken.from(MINUS);
       case ';' -> CToken.from(SEMI);
+      case '/' -> CToken.from(DIV);
+      case '*' -> CToken.from(MUL);
       default ->
           throw new RuntimeException("unexpected character '" + c + "' at index " + (current - 1));
     };
@@ -69,7 +65,6 @@ public class CLexer {
     return isAtEnd() ? '\0' : source.charAt(current++);
   }
 
-  /** Überspringt Whitespace und ;;-Kommentare. true, falls etwas übersprungen wurde. */
   protected boolean skipIrrelevant() {
     int start = current;
     while (!isAtEnd()) {

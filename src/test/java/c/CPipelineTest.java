@@ -52,7 +52,7 @@ class CPipelineTest {
 
   @Test
   void astSubLeftAssoc() {
-    CExpr ast = new CParser().parse(new CLexer().scan("(10 - 3 - 2)"));
+    CExpr ast = new CParserLint().parse(new CLexerLint().scan("(10 - 3 - 2)"));
     assertEquals(
         new CSubExpr(new CSubExpr(new CIntLiteral(10), new CIntLiteral(3)), new CIntLiteral(2)), ast);
   }

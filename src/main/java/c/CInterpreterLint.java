@@ -7,7 +7,7 @@ import c.Expr.CSubExpr;
 import c.Value.CIntVal;
 import c.Value.CValue;
 
-public class CInterpreter {
+public class CInterpreterLint {
 
   public CValue eval(CExpr expr) {
     return switch (expr) {

@@ -39,6 +39,8 @@ public class LispyLexerLint {
       case '+' -> Token.from(PLUS);
       case '-' -> Token.from(MINUS);
       case ';' -> Token.from(SEMI);
+      case '/' -> Token.from(DIV);
+      case '*' -> Token.from(MUL);
       default ->
           throw new RuntimeException("unexpected character '" + c + "' at index " + (current - 1));
     };
@@ -63,7 +65,6 @@ public class LispyLexerLint {
     return isAtEnd() ? '\0' : source.charAt(current++);
   }
 
-  /** Überspringt Whitespace und ;;-Kommentare. true, falls etwas übersprungen wurde. */
   protected boolean skipIrrelevant() {
     int start = current;
     while (!isAtEnd()) {
@@ -71,7 +72,7 @@ public class LispyLexerLint {
       if (Character.isWhitespace(c)) {
         advance();
       } else if (c == ';' && peek(1) == ';') {
-        while (!isAtEnd() && peek() != '\n') advance(); // bis Zeilenende
+        while (!isAtEnd() && peek() != '\n') advance();
       } else {
         break;
       }

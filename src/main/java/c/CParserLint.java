@@ -1,22 +1,23 @@
 package c;
 
-import java.util.ArrayList;
+import static c.CTokenKind.*;
+
+import c.Expr.*;
 import java.util.Arrays;
 import java.util.List;
 
-import static c.CTokenKind.EOF;
-import static c.CTokenKind.INT;
-import static c.CTokenKind.LPAREN;
-import static c.CTokenKind.MINUS;
-import static c.CTokenKind.PLUS;
-import static c.CTokenKind.RPAREN;
-import c.Expr.CAddExpr;
-import c.Expr.CExpr;
-import c.Expr.CIntLiteral;
-import c.Expr.CSubExpr;
-
-
-public class CParser {
+/**
+ * Gestufte Grammatik (Vorrang von schwach nach stark):
+ *
+ * <pre>
+ *   cexpr ::= expr EOF
+ *   expr  ::= term  (('+' | '-') term)*
+ *   term  ::= unary (('*' | '/') unary)*
+ *   unary ::= '-' unary | atom
+ *   atom  ::= INT | '(' expr ')'
+ * </pre>
+ */
+public class CParserLint {
   protected List<CToken> tokens;
   protected int current;
 
@@ -24,51 +25,40 @@ public class CParser {
     tokens = tokenList;
     current = 0;
 
-    CExpr expr = parseEform();
+    CExpr expr = parseExpr();
     if (!isAtEnd()) throw new RuntimeException("unexpected token: " + peek());
 
     return expr;
   }
 
-  /*
-  Token:
-  exp ::= exp '+' exp
-        | exp '-' exp
-        | '(' exp ')'
-        | INT
-
-  INT ::= [0-9]+
-
-  cint ::= exp EOF
-
-  --> parse: erst check ob "()", dann exp mit rec. Aufruf
-   */
-
-  protected CExpr parseEform() {
-    CExpr expr = parseFactor();
-
-    while (check(PLUS) || check(MINUS)) {
-      if (check(PLUS)) {
-        expr = parseAddExpr(expr);
-      } else if (check(MINUS)) {
-        expr = parseSubExpr(expr);
-      }
+  protected CExpr parseExpr() {
+    CExpr expr = parseTerm();
+    while (check(PLUS, MINUS)) {
+      expr = check(PLUS) ? parseAddExpr(expr) : parseSubExpr(expr);
     }
-
     return expr;
   }
 
-  protected CExpr parseFactor() {
-    if (check(LPAREN)) {
-      match(LPAREN);
-      CExpr expr = parseEform();
-      match(RPAREN);
-      return expr;
+  protected CExpr parseTerm() {
+    CExpr expr = parseUnary();
+    while (check(MUL, DIV)) {
+      expr = check(MUL) ? parseMulExpr(expr) : parseDivExpr(expr);
     }
+    return expr;
+  }
+
+  protected CExpr parseUnary() {
+    if (check(MINUS)) return parseUnaryMinus();
     return parseAtom();
   }
 
   protected CExpr parseAtom() {
+    if (check(LPAREN)) {
+      match(LPAREN);
+      CExpr expr = parseExpr();
+      match(RPAREN);
+      return expr;
+    }
     CToken t = match(INT);
     try {
       return new CIntLiteral(Integer.parseInt(t.lexeme()));
@@ -79,24 +69,27 @@ public class CParser {
 
   protected CExpr parseAddExpr(CExpr left) {
     match(PLUS);
-    CExpr right = parseFactor();
-    return new CAddExpr(left, right);
+    return new CAddExpr(left, parseTerm());
   }
 
   protected CExpr parseSubExpr(CExpr left) {
     match(MINUS);
-    CExpr right = parseFactor();
-    return new CSubExpr(left, right);
+    return new CSubExpr(left, parseTerm());
   }
 
-  /** eform eform+ ')' -> mindestens zwei Operanden, dann die schließende Klammer. */
-  protected List<CExpr> parseOperands() {
-    List<CExpr> ops = new ArrayList<>();
-    ops.add(parseEform());
-    ops.add(parseEform()); // zweiter Operand ist Pflicht
-    while (!check(RPAREN)) ops.add(parseEform());
-    match(RPAREN);
-    return ops;
+  protected CExpr parseMulExpr(CExpr left) {
+    match(MUL);
+    return new CMulExpr(left, parseUnary());
+  }
+
+  protected CExpr parseDivExpr(CExpr left) {
+    match(DIV);
+    return new CDivExpr(left, parseUnary());
+  }
+
+  protected CExpr parseUnaryMinus() {
+    match(MINUS);
+    return new CUniSubExpr(parseUnary());
   }
 
   // ---- Hilfsmethoden: Tokenhandling ----

@@ -10,17 +10,16 @@ import c.Value.CValue;
 public class Main {
 
   static CValue run(String source) {
-    List<CToken> tokens = new CLexer().scan(source);
-    CExpr ast = new CParser().parse(tokens);
-    return new CInterpreter().eval(ast);
+    List<CToken> tokens = new CLexerLint().scan(source);
+    CExpr ast = new CParserLint().parse(tokens);
+    return new CInterpreterLexpr().eval(ast);
   }
 
   public static void main(String[] args) {
-    if (args.length > 0) { // java Main "(+ 1 2)"
+    if (args.length > 0) {
       System.out.println(run(String.join(" ", args)));
       return;
     }
-    // einfache REPL: eine L-Int-Zeile pro Eingabe, leere Zeile beendet
     Scanner in = new Scanner(System.in);
     System.out.print("C> ");
     while (in.hasNextLine()) {

@@ -1,9 +1,6 @@
 package lispy;
 
-import lispy.Expr.AddExpr;
-import lispy.Expr.Expr;
-import lispy.Expr.IntLiteral;
-import lispy.Expr.SubExpr;
+import lispy.Expr.*;
 
 import javax.accessibility.AccessibleKeyBinding;
 
@@ -33,6 +30,8 @@ public class LispyParserLint {
       return switch (peek(1).kind()) {
         case PLUS -> parseAddExpr();
         case MINUS -> parseSubExpr();
+        case DIV -> parseDivExpr();
+        case MUL -> parseMulExpr();
         default -> throw new RuntimeException("unexpected token: " + peek(1));
       };
      }
@@ -58,16 +57,47 @@ public class LispyParserLint {
   protected Expr parseSubExpr() {
     match(LPAREN);
     match(MINUS);
-    List<Expr> ops = parseOperands();
+
+    Expr first = parseEform();
+    if (check(RPAREN)) {
+      match(RPAREN);
+      return new UniSubExpr(first);
+    }
+
+    List<Expr> ops = new ArrayList<>();
+    ops.add(first);
+    do ops.add(parseEform());
+    while (!check(RPAREN));
+    match(RPAREN);
     return ops.stream().reduce(SubExpr::new).orElseThrow();
   }
 
-  /** eform eform+ ')' -> mindestens zwei Operanden, dann die schließende Klammer. */
+  protected Expr parseDivExpr() {
+    match(LPAREN);
+    match(DIV);
+    List<Expr> ops = parseOperands();
+    return ops.stream().reduce(DivExpr::new).orElseThrow();
+  }
+
+  protected Expr parseMulExpr() {
+    match(LPAREN);
+    match(MUL);
+    List<Expr> ops = parseOperands();
+    return ops.stream().reduce(MulExpr::new).orElseThrow();
+  }
+
   protected List<Expr> parseOperands() {
     List<Expr> ops = new ArrayList<>();
     ops.add(parseEform());
     ops.add(parseEform()); // zweiter Operand ist Pflicht
     while (!check(RPAREN)) ops.add(parseEform());
+    match(RPAREN);
+    return ops;
+  }
+
+  protected List<Expr> parseOperandsOne() {
+    List<Expr> ops = new ArrayList<>();
+    ops.add(parseEform());
     match(RPAREN);
     return ops;
   }

@@ -6,8 +6,10 @@ public enum CTokenKind {
   LPAREN("("),
   RPAREN(")"),
   SEMI(";"),
-  INT(null), // [0-9]+  -> Lexem variabel
-  EOF("//"); // synthetisch, kein Lexem im Quelltext
+  INT(null),
+  EOF("//"),
+  MUL("*"),
+  DIV("/");
 
   private final String fixedLexeme;
 
@@ -15,7 +17,6 @@ public enum CTokenKind {
     this.fixedLexeme = fixedLexeme;
   }
 
-  /** Festes Lexem (null bei INT). */
   public String fixedLexeme() {
     return fixedLexeme;
   }

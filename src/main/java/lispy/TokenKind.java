@@ -1,13 +1,17 @@
 package lispy;
 
+import lispy.Expr.DivExpr;
+
 public enum TokenKind {
   PLUS("+"),
   MINUS("-"),
   LPAREN("("),
   RPAREN(")"),
   SEMI(";"),
-  INT(null), // [0-9]+  -> Lexem variabel
-  EOF(""); // synthetisch, kein Lexem im Quelltext
+  INT(null),
+  EOF(""),
+  DIV("/"),
+  MUL("*");
 
   private final String fixedLexeme;
 
