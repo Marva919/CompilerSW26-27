@@ -1,11 +1,14 @@
 package c;
 
 import c.Expr.*;
+import org.antlr.v4.runtime.tree.ParseTree;
 
 /**
- * Baut aus dem ANTLR-Parse-Tree (Grammatik CExpr.g4) einen AST entsprechend der abstrakten Syntax.
+ * C-Expr: Baut aus dem ANTLR-Parse-Tree (Grammatik MiniC.g4, Einstieg {@code cexpr}) einen AST.
  *
- * <p>Generischer Typ: {@code CExpr} – jede visit-Methode liefert einen AST-Knoten zurueck.
+ * <p>Generischer Typ: {@code CNode} – gemeinsamer Obertyp von {@code CExpr} und (ab C-Var) {@code
+ * CStmt}. Damit kann {@link CVarAstBuilder} von dieser Klasse erben und zusaetzlich Statements
+ * liefern. Fuer Ausdruecke nutzen wir den Helfer {@link #expr(ParseTree)}.
  *
  * <p>Nicht ueberschrieben werden {@code visitTermExpr}, {@code visitUnaryExpr} und {@code
  * visitAtomExpr}: Diese Alternativen haben genau ein Kind, und die Default-Implementierung {@code
@@ -13,50 +16,62 @@ import c.Expr.*;
  * dagegen {@code visitParenExpr}: Hier ist das letzte Kind das Terminal ')' und der Default wuerde
  * {@code null} liefern.
  */
-public class CAstBuilder extends CExprBaseVisitor<CExpr> {
+public class CAstBuilder extends MiniCBaseVisitor<CNode> {
 
-  @Override
-  public CExpr visitCexpr(CExprParser.CexprContext ctx) {
-    return visit(ctx.expr());
+  /** Besucht einen Teilbaum, der einen Ausdruck darstellt. */
+  protected CExpr expr(ParseTree tree) {
+    if (visit(tree) instanceof CExpr e) return e;
+    throw new RuntimeException("expression expected: " + tree.getText());
   }
 
   @Override
-  public CExpr visitAddExpr(CExprParser.AddExprContext ctx) {
-    return new CAddExpr(visit(ctx.expr()), visit(ctx.term()));
+  public CNode visitCexpr(MiniCParser.CexprContext ctx) {
+    return expr(ctx.expr());
   }
 
   @Override
-  public CExpr visitSubExpr(CExprParser.SubExprContext ctx) {
-    return new CSubExpr(visit(ctx.expr()), visit(ctx.term()));
+  public CNode visitAddExpr(MiniCParser.AddExprContext ctx) {
+    return new CAddExpr(expr(ctx.expr()), expr(ctx.term()));
   }
 
   @Override
-  public CExpr visitMulExpr(CExprParser.MulExprContext ctx) {
-    return new CMulExpr(visit(ctx.term()), visit(ctx.unary()));
+  public CNode visitSubExpr(MiniCParser.SubExprContext ctx) {
+    return new CSubExpr(expr(ctx.expr()), expr(ctx.term()));
   }
 
   @Override
-  public CExpr visitDivExpr(CExprParser.DivExprContext ctx) {
-    return new CDivExpr(visit(ctx.term()), visit(ctx.unary()));
+  public CNode visitMulExpr(MiniCParser.MulExprContext ctx) {
+    return new CMulExpr(expr(ctx.term()), expr(ctx.unary()));
   }
 
   @Override
-  public CExpr visitNegExpr(CExprParser.NegExprContext ctx) {
-    return new CUniSubExpr(visit(ctx.unary()));
+  public CNode visitDivExpr(MiniCParser.DivExprContext ctx) {
+    return new CDivExpr(expr(ctx.term()), expr(ctx.unary()));
   }
 
   @Override
-  public CExpr visitParenExpr(CExprParser.ParenExprContext ctx) {
-    return visit(ctx.expr());
+  public CNode visitNegExpr(MiniCParser.NegExprContext ctx) {
+    return new CUniSubExpr(expr(ctx.unary()));
   }
 
   @Override
-  public CExpr visitIntExpr(CExprParser.IntExprContext ctx) {
+  public CNode visitParenExpr(MiniCParser.ParenExprContext ctx) {
+    return expr(ctx.expr());
+  }
+
+  @Override
+  public CNode visitIntExpr(MiniCParser.IntExprContext ctx) {
     String lexeme = ctx.INT().getText();
     try {
       return new CIntLiteral(Integer.parseInt(lexeme));
     } catch (NumberFormatException e) {
       throw new RuntimeException("integer literal out of range: " + lexeme);
     }
+  }
+
+  /** Variablen gibt es in C-Expr noch nicht; erst {@link CVarAstBuilder} erlaubt sie. */
+  @Override
+  public CNode visitVarExpr(MiniCParser.VarExprContext ctx) {
+    throw new RuntimeException("variables are not supported in C-Expr: " + ctx.getText());
   }
 }

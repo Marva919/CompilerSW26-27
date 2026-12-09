@@ -4,6 +4,9 @@ import java.util.List;
 import java.util.Scanner; 
 
 import c.Expr.CExpr;
+import c.Sema.NameResolverCvar;
+import c.Sema.SemaInfo;
+import c.Stmt.CStmt;
 import c.Value.CValue;
 
 /** Pipeline: Text -> Lexer -> Token -> Parser -> AST -> Interpreter -> Value */
@@ -21,9 +24,16 @@ public class Main {
     return new CInterpreterLexpr().eval(ast);
   }
 
+  /** C-Var: Text -> ANTLR -> AST -> Nameresolver (Sidetable) -> Interpreter -> Value */
+  static CValue runCvar(String source) {
+    List<CStmt> program = new CAntlrParser().parseProgram(source);
+    SemaInfo sema = new NameResolverCvar().resolve(program);
+    return new InterpreterCvar().eval(program, sema);
+  }
+
   public static void main(String[] args) {
     if (args.length > 0) {
-      System.out.println(run(String.join(" ", args)));
+      System.out.println(runCvar(String.join(" ", args)));
       return;
     }
     Scanner in = new Scanner(System.in);
@@ -32,7 +42,7 @@ public class Main {
       String line = in.nextLine();
       if (line.isBlank()) break;
       try {
-        System.out.println(run(line));
+        System.out.println(runCvar(line));
       } catch (RuntimeException e) {
         System.out.println("error: " + e.getMessage());
       }

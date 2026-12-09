@@ -1,4 +1,5 @@
 package c.Expr;
 
-public interface CExpr {}
+import c.CNode;
 
+public interface CExpr extends CNode {}
