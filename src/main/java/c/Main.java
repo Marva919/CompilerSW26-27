@@ -15,6 +15,12 @@ public class Main {
     return new CInterpreterLexpr().eval(ast);
   }
 
+  /** Gleiche Pipeline, aber mit ANTLR-Lexer/-Parser und AST-Builder statt RD-Parser. */
+  static CValue runAntlr(String source) {
+    CExpr ast = new CAntlrParser().parse(source);
+    return new CInterpreterLexpr().eval(ast);
+  }
+
   public static void main(String[] args) {
     if (args.length > 0) {
       System.out.println(run(String.join(" ", args)));
