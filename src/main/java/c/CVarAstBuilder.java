@@ -22,29 +22,38 @@ public class CVarAstBuilder extends CAstBuilder {
     return stmts(ctx.stmt());
   }
 
-  protected CStmt stmt(MiniCParser.StmtContext ctx) {
-    if (visit(ctx) instanceof CStmt s) return s;
-    throw new RuntimeException("statement expected: " + ctx.getText());
+  protected CStmt stmt(org.antlr.v4.runtime.tree.ParseTree tree) {
+    if (visit(tree) instanceof CStmt s) return s;
+    throw new RuntimeException("statement expected: " + tree.getText());
   }
 
   protected List<CStmt> stmts(List<MiniCParser.StmtContext> ctxs) {
     return ctxs.stream().map(this::stmt).toList();
   }
 
+  protected CBlockStmt block(MiniCParser.BlockContext ctx) {
+    return (CBlockStmt) visit(ctx);
+  }
+
+  /** In C-Var gibt es nur {@code int}; {@link CIfAstBuilder} erlaubt zusaetzlich {@code bool}. */
+  protected CType type(MiniCParser.TypeContext ctx) {
+    CType t = CType.fromName(ctx.getText());
+    if (t != CType.INT) unsupported("type '" + t + "'", ctx);
+    return t;
+  }
+
+  // ---- Statements ----
+  // declStmt/assignStmt haben neben dem eigentlichen Kind noch das Terminal ';' als letztes Kind:
+  // visitChildren wuerde dessen Ergebnis (null) liefern, deshalb explizit weiterreichen.
+
   @Override
-  public CNode visitVarDecl(MiniCParser.VarDeclContext ctx) {
-    var init = Optional.ofNullable(ctx.expr()).map(this::expr);
-    return new CVarDecl(ctx.ID().getText(), init);
+  public CNode visitDeclStmt(MiniCParser.DeclStmtContext ctx) {
+    return visit(ctx.varDecl());
   }
 
   @Override
   public CNode visitAssignStmt(MiniCParser.AssignStmtContext ctx) {
-    return new CAssignStmt(new CVarExpr(ctx.ID().getText()), expr(ctx.expr()));
-  }
-
-  @Override
-  public CNode visitBlockStmt(MiniCParser.BlockStmtContext ctx) {
-    return new CBlockStmt(stmts(ctx.stmt()));
+    return visit(ctx.assign());
   }
 
   @Override
@@ -52,8 +61,43 @@ public class CVarAstBuilder extends CAstBuilder {
     return new CExprStmt(expr(ctx.expr()));
   }
 
+  // visitBlockStmt wird nicht ueberschrieben: genau ein Kind (block).
+
+  @Override
+  public CNode visitVarDecl(MiniCParser.VarDeclContext ctx) {
+    var init = Optional.ofNullable(ctx.expr()).map(this::expr);
+    return new CVarDecl(ctx.ID().getText(), type(ctx.type()), init);
+  }
+
+  @Override
+  public CNode visitAssign(MiniCParser.AssignContext ctx) {
+    return new CAssignStmt(new CVarExpr(ctx.ID().getText()), expr(ctx.expr()));
+  }
+
+  @Override
+  public CNode visitBlock(MiniCParser.BlockContext ctx) {
+    return new CBlockStmt(stmts(ctx.stmt()));
+  }
+
   @Override
   public CNode visitVarExpr(MiniCParser.VarExprContext ctx) {
     return new CVarExpr(ctx.ID().getText());
+  }
+
+  // ---- C-If-Konstrukte: hier noch nicht erlaubt ----
+
+  @Override
+  public CNode visitIfStmt(MiniCParser.IfStmtContext ctx) {
+    return unsupported("if", ctx);
+  }
+
+  @Override
+  public CNode visitWhileStmt(MiniCParser.WhileStmtContext ctx) {
+    return unsupported("while", ctx);
+  }
+
+  @Override
+  public CNode visitForStmt(MiniCParser.ForStmtContext ctx) {
+    return unsupported("for", ctx);
   }
 }

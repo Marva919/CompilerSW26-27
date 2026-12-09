@@ -1,5 +1,7 @@
 package c.Sema;
 
+import c.CType;
+import c.Expr.CExpr;
 import c.Expr.CVarExpr;
 import c.Stmt.CStmt;
 import java.util.IdentityHashMap;
@@ -20,4 +22,7 @@ public class SemaInfo {
 
   /** Variablenreferenz (lesend oder Zuweisungsziel) -> Deklaration + Tiefe. */
   public final Map<CVarExpr, Resolution> decls = new IdentityHashMap<>();
+
+  /** Ausdruck -> Typ (ab C-If, gefuellt vom Typechecker). */
+  public final Map<CExpr, CType> types = new IdentityHashMap<>();
 }

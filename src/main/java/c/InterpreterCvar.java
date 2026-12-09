@@ -4,6 +4,7 @@ import c.Expr.CExpr;
 import c.Expr.CVarExpr;
 import c.Sema.SemaInfo;
 import c.Stmt.*;
+import c.Value.CBoolVal;
 import c.Value.CIntVal;
 import c.Value.CUnitVal;
 import c.Value.CValue;
@@ -31,8 +32,8 @@ public class InterpreterCvar extends CInterpreterLexpr {
 
   protected void exec(CStmt stmt) {
     switch (stmt) {
-      case CVarDecl(var name, var init) -> {
-        CValue v = init.map(this::eval).orElse(new CIntVal(0)); // Defaultwert 0
+      case CVarDecl(var name, var type, var init) -> {
+        CValue v = init.map(this::eval).orElseGet(() -> defaultValue(type));
         env.define(name, v);
       }
       case CAssignStmt(var target, var value) -> {
@@ -58,6 +59,14 @@ public class InterpreterCvar extends CInterpreterLexpr {
     return switch (expr) {
       case CVarExpr e -> env.get(depthOf(e), e.name());
       default -> super.eval(expr);
+    };
+  }
+
+  /** Defaultwert fuer nicht initialisierte Variablen (C-Var: int -> 0). */
+  protected CValue defaultValue(CType type) {
+    return switch (type) {
+      case INT -> new CIntVal(0);
+      case BOOL -> new CBoolVal(false);
     };
   }
 

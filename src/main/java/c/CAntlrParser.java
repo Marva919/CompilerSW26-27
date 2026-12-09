@@ -51,4 +51,9 @@ public class CAntlrParser {
   public List<CStmt> parseProgram(String source) {
     return new CVarAstBuilder().build(parser(source).program());
   }
+
+  /** C-If: Folge von Statements inkl. bool, Vergleichen, if/while/for. */
+  public List<CStmt> parseCif(String source) {
+    return new CIfAstBuilder().build(parser(source).program());
+  }
 }

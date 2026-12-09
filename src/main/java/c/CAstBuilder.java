@@ -10,8 +10,8 @@ import org.antlr.v4.runtime.tree.ParseTree;
  * CStmt}. Damit kann {@link CVarAstBuilder} von dieser Klasse erben und zusaetzlich Statements
  * liefern. Fuer Ausdruecke nutzen wir den Helfer {@link #expr(ParseTree)}.
  *
- * <p>Nicht ueberschrieben werden {@code visitTermExpr}, {@code visitUnaryExpr} und {@code
- * visitAtomExpr}: Diese Alternativen haben genau ein Kind, und die Default-Implementierung {@code
+ * <p>Nicht ueberschrieben werden {@code visitRelLevel}, {@code visitSumLevel}, {@code
+ * visitTermExpr}, {@code visitUnaryExpr} und {@code visitAtomExpr}: Diese Alternativen haben genau ein Kind, und die Default-Implementierung {@code
  * visitChildren} liefert dann genau das Ergebnis dieses Kindes durch. Ueberschrieben werden muss
  * dagegen {@code visitParenExpr}: Hier ist das letzte Kind das Terminal ')' und der Default wuerde
  * {@code null} liefern.
@@ -31,12 +31,12 @@ public class CAstBuilder extends MiniCBaseVisitor<CNode> {
 
   @Override
   public CNode visitAddExpr(MiniCParser.AddExprContext ctx) {
-    return new CAddExpr(expr(ctx.expr()), expr(ctx.term()));
+    return new CAddExpr(expr(ctx.sum()), expr(ctx.term()));
   }
 
   @Override
   public CNode visitSubExpr(MiniCParser.SubExprContext ctx) {
-    return new CSubExpr(expr(ctx.expr()), expr(ctx.term()));
+    return new CSubExpr(expr(ctx.sum()), expr(ctx.term()));
   }
 
   @Override
@@ -67,6 +67,28 @@ public class CAstBuilder extends MiniCBaseVisitor<CNode> {
     } catch (NumberFormatException e) {
       throw new RuntimeException("integer literal out of range: " + lexeme);
     }
+  }
+
+  // ---- Konstrukte spaeterer Stufen: in C-Expr nicht erlaubt ----
+  // (Ohne Ueberschreiben wuerde visitChildren still ein falsches Ergebnis liefern.)
+
+  protected CNode unsupported(String what, org.antlr.v4.runtime.ParserRuleContext ctx) {
+    throw new RuntimeException(what + " not supported at this language level: " + ctx.getText());
+  }
+
+  @Override
+  public CNode visitEqExpr(MiniCParser.EqExprContext ctx) {
+    return unsupported("comparison", ctx);
+  }
+
+  @Override
+  public CNode visitRelExpr(MiniCParser.RelExprContext ctx) {
+    return unsupported("comparison", ctx);
+  }
+
+  @Override
+  public CNode visitBoolExpr(MiniCParser.BoolExprContext ctx) {
+    return unsupported("bool literal", ctx);
   }
 
   /** Variablen gibt es in C-Expr noch nicht; erst {@link CVarAstBuilder} erlaubt sie. */

@@ -1,7 +1,8 @@
 package c.Stmt;
 
+import c.CType;
 import c.Expr.CExpr;
 import java.util.Optional;
 
-/** {@code int name;} bzw. {@code int name = init;} – der Typ ist in C-Var immer {@code int}. */
-public record CVarDecl(String name, Optional<CExpr> init) implements CStmt {}
+/** {@code type name;} bzw. {@code type name = init;} – in C-Var ist {@code type} immer int. */
+public record CVarDecl(String name, CType type, Optional<CExpr> init) implements CStmt {}
