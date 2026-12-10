@@ -11,8 +11,8 @@ import c.Value.CValue;
 import java.util.List;
 
 /**
- * Interpreter fuer C-Var. Aus der Sidetable wird nur {@code sema.decls} benoetigt: fuer jede
- * {@link CVarExpr} die Tiefe, um vom aktuellen {@link Env} aus das richtige Environment zu waehlen.
+ * Interpreter fuer C-Var. Aus der Sidetable wird nur {@code sema.decls} benoetigt: fuer jede {@link
+ * CVarExpr} die Tiefe, um vom aktuellen {@link Env} aus das richtige Environment zu waehlen.
  *
  * <p>Rueckgabewert eines Programms: Wert des zuletzt ausgewerteten Expression-Statements (auch
  * innerhalb von Bloecken), sonst {@link CUnitVal#UNIT}.

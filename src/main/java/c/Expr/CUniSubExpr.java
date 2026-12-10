@@ -1,4 +1,3 @@
 package c.Expr;
 
-public record CUniSubExpr(CExpr e) implements CExpr {
-}
+public record CUniSubExpr(CExpr e) implements CExpr {}

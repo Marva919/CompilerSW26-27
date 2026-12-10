@@ -29,8 +29,8 @@ public class Scope {
   }
 
   /**
-   * Sucht {@code name} von diesem Scope aus nach aussen. {@code depth} = Anzahl der Scopes, die
-   * man dabei nach oben gehen musste (0 = dieser Scope).
+   * Sucht {@code name} von diesem Scope aus nach aussen. {@code depth} = Anzahl der Scopes, die man
+   * dabei nach oben gehen musste (0 = dieser Scope).
    */
   public Resolution resolve(String name) {
     int depth = 0;

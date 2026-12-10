@@ -1,7 +1,5 @@
 package lispy;
 
-import lispy.Expr.DivExpr;
-
 public enum TokenKind {
   PLUS("+"),
   MINUS("-"),

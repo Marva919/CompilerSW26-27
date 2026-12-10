@@ -11,10 +11,10 @@ import org.antlr.v4.runtime.tree.ParseTree;
  * liefern. Fuer Ausdruecke nutzen wir den Helfer {@link #expr(ParseTree)}.
  *
  * <p>Nicht ueberschrieben werden {@code visitRelLevel}, {@code visitSumLevel}, {@code
- * visitTermExpr}, {@code visitUnaryExpr} und {@code visitAtomExpr}: Diese Alternativen haben genau ein Kind, und die Default-Implementierung {@code
- * visitChildren} liefert dann genau das Ergebnis dieses Kindes durch. Ueberschrieben werden muss
- * dagegen {@code visitParenExpr}: Hier ist das letzte Kind das Terminal ')' und der Default wuerde
- * {@code null} liefern.
+ * visitTermExpr}, {@code visitUnaryExpr} und {@code visitAtomExpr}: Diese Alternativen haben genau
+ * ein Kind, und die Default-Implementierung {@code visitChildren} liefert dann genau das Ergebnis
+ * dieses Kindes durch. Ueberschrieben werden muss dagegen {@code visitParenExpr}: Hier ist das
+ * letzte Kind das Terminal ')' und der Default wuerde {@code null} liefern.
  */
 public class CAstBuilder extends MiniCBaseVisitor<CNode> {
 

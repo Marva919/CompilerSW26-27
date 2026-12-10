@@ -1,15 +1,11 @@
 package lispy;
 
-import lispy.Expr.*;
-
-import javax.accessibility.AccessibleKeyBinding;
-
 import static lispy.TokenKind.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
+import lispy.Expr.*;
 
 public class LispyParserLint {
   protected List<Token> tokens;
@@ -34,7 +30,7 @@ public class LispyParserLint {
         case MUL -> parseMulExpr();
         default -> throw new RuntimeException("unexpected token: " + peek(1));
       };
-     }
+    }
     return parseAtom();
   }
 

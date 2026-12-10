@@ -72,7 +72,8 @@ public class CIfAstBuilder extends CVarAstBuilder {
   public CNode visitForStmt(MiniCParser.ForStmtContext ctx) {
     // varDecl erlaubt ein optionales '= expr'; bei for ist die Initialisierung Pflicht
     if (ctx.varDecl().expr() == null)
-      throw new RuntimeException("for loop variable must be initialized: " + ctx.varDecl().getText());
+      throw new RuntimeException(
+          "for loop variable must be initialized: " + ctx.varDecl().getText());
     CStmt init = stmt(ctx.varDecl());
     CExpr cond = expr(ctx.expr());
     CStmt update = stmt(ctx.assign());

@@ -1,8 +1,5 @@
 package c;
 
-import java.util.List;
-import java.util.Scanner; 
-
 import c.Expr.CExpr;
 import c.Sema.NameResolverCif;
 import c.Sema.NameResolverCvar;
@@ -10,6 +7,8 @@ import c.Sema.SemaInfo;
 import c.Sema.TypeCheckerCif;
 import c.Stmt.CStmt;
 import c.Value.CValue;
+import java.util.List;
+import java.util.Scanner;
 
 /** Pipeline: Text -> Lexer -> Token -> Parser -> AST -> Interpreter -> Value */
 public class Main {

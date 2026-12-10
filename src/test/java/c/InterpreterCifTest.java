@@ -52,8 +52,10 @@ class InterpreterCifTest {
         "int s = 0; for (int i = 0; i < 5; i = i + 1) { s = s + i; } s;   | 10",
         "int s = 0; for (int i = 0; i < 3; i = i + 1) { int i = 100; s = s + i; } s; | 300",
         "int i = 42; for (int i = 0; i < 3; i = i + 1) { } i;       | 42", // Laufvariable lokal
-        "int s = 0; for (int i = 0; i < 3; i = i + 1) { for (int j = 0; j < 4; j = j + 1) { s = s + 1; } } s; | 12",
-        "int a = 0; int b = 1; int k = 0; while (k < 10) { int t = a + b; a = b; b = t; k = k + 1; } a; | 55",
+        "int s = 0; for (int i = 0; i < 3; i = i + 1) { for (int j = 0; j < 4; j = j + 1) { s = s +"
+            + " 1; } } s; | 12",
+        "int a = 0; int b = 1; int k = 0; while (k < 10) { int t = a + b; a = b; b = t; k = k + 1;"
+            + " } a; | 55",
       })
   void controlFlow(String src, int expected) {
     assertEquals(new CIntVal(expected), run(src));
@@ -78,7 +80,6 @@ class InterpreterCifTest {
 
   @Test
   void cvarProgramsStillWork() {
-    assertEquals(
-        new CIntVal(14), run("int x = 10; x = x + 1; x + 2; { int y = 3; x + y; }"));
+    assertEquals(new CIntVal(14), run("int x = 10; x = x + 1; x + 2; { int y = 3; x + y; }"));
   }
 }

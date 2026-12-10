@@ -1,10 +1,9 @@
 package lispy;
 
-import lispy.Expr.Expr;
-import lispy.Value.Value;
-
 import java.util.List;
 import java.util.Scanner;
+import lispy.Expr.Expr;
+import lispy.Value.Value;
 
 /** Pipeline: Text -> Lexer -> Token -> Parser -> AST -> Interpreter -> Value */
 public class Main {

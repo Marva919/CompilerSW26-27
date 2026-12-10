@@ -1,13 +1,13 @@
 package c;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import c.Expr.CExpr;
 import c.Expr.CIntLiteral;
 import c.Expr.CSubExpr;
 import c.Value.CValue;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class CPipelineTest {
 
@@ -54,7 +54,8 @@ class CPipelineTest {
   void astSubLeftAssoc() {
     CExpr ast = new CParserLint().parse(new CLexerLint().scan("(10 - 3 - 2)"));
     assertEquals(
-        new CSubExpr(new CSubExpr(new CIntLiteral(10), new CIntLiteral(3)), new CIntLiteral(2)), ast);
+        new CSubExpr(new CSubExpr(new CIntLiteral(10), new CIntLiteral(3)), new CIntLiteral(2)),
+        ast);
   }
 
   @Test

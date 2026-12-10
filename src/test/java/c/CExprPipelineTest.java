@@ -41,8 +41,7 @@ class CExprPipelineTest {
       {"// kommentar\n1 + // x\n 2", 3},
     };
     return parsers()
-        .flatMap(
-            p -> Stream.of(cases).map(c -> Arguments.of(p.get()[0], p.get()[1], c[0], c[1])));
+        .flatMap(p -> Stream.of(cases).map(c -> Arguments.of(p.get()[0], p.get()[1], c[0], c[1])));
   }
 
   @ParameterizedTest(name = "[{0}] {2} = {3}")

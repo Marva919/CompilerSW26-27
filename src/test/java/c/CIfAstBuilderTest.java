@@ -104,8 +104,7 @@ class CIfAstBuilderTest {
         List.of(
             new CWhileStmt(
                 new CLtExpr(v("i"), i(5)),
-                new CBlockStmt(
-                    List.of(new CAssignStmt(v("i"), new CAddExpr(v("i"), i(1)))))) ),
+                new CBlockStmt(List.of(new CAssignStmt(v("i"), new CAddExpr(v("i"), i(1))))))),
         parse("while (i < 5) { i = i + 1; }"));
   }
 
